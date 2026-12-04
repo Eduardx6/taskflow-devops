@@ -63,3 +63,19 @@ def test_delete_task(client):
 
 def test_get_missing_task_returns_404(client):
     assert client.get("/tasks/42").status_code == 404
+
+
+def test_metrics(client):
+    client.get("/health")
+    client.get("/tasks/999")
+    r = client.get("/metrics")
+    assert r.status_code == 200
+    assert 'taskflow_http_requests_total{method="GET",status="200"} 1' in r.text
+    assert 'taskflow_http_requests_total{method="GET",status="404"} 1' in r.text
+
+
+def test_invalid_json_types(client):
+    assert client.post("/tasks", json={"title": 42}).status_code == 400
+    assert client.post("/tasks", json=[1]).status_code == 400
+    task = client.post("/tasks", json={"title": "A"}).get_json()
+    assert client.patch(f"/tasks/{task['id']}", json={"status": []}).status_code == 400
