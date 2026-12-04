@@ -8,4 +8,4 @@ RUN useradd --create-home appuser
 USER appuser
 EXPOSE 8000
 HEALTHCHECK CMD python -c "import urllib.request as u; u.urlopen('http://localhost:8000/health')"
-CMD ["gunicorn", "-b", "0.0.0.0:8000", "app.main:app"]
+CMD ["gunicorn", "-b", "0.0.0.0:8000", "--workers", "1", "--access-logfile", "-", "--error-logfile", "-", "app.main:app"]
